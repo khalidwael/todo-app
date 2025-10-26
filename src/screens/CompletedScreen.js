@@ -1,27 +1,22 @@
-import React, { useState, useCallback } from "react";
+import React, { useCallback } from "react";
 import { View, FlatList, StyleSheet, Text } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import TodoItem from "../components/TodoItem";
+import { loadTodosFromStorage, deleteTodoWithStorage } from "../redux/todosSlice";
 
 export default function CompletedScreen() {
-  const [todos, setTodos] = useState([]);
+  const dispatch = useDispatch();
+  const todos = useSelector((state) => state.todos.items);
 
   useFocusEffect(
     useCallback(() => {
-      loadTodos();
-    }, [])
+      dispatch(loadTodosFromStorage());
+    }, [dispatch])
   );
 
-  const loadTodos = async () => {
-    const saved = await AsyncStorage.getItem("todos");
-    if (saved) setTodos(JSON.parse(saved));
-  };
-
-  const deleteTodo = async (id) => {
-    const updated = todos.filter((todo) => todo.id !== id);
-    await AsyncStorage.setItem("todos", JSON.stringify(updated));
-    setTodos(updated);
+  const deleteTodo = (id) => {
+    dispatch(deleteTodoWithStorage(id));
   };
 
   return (

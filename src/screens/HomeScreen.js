@@ -6,52 +6,36 @@ import {
   Text,
   TouchableOpacity,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSelector, useDispatch } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import TodoForm from "../components/TodoForm";
 import TodoItem from "../components/TodoItem";
+import {
+  loadTodosFromStorage,
+  addTodoWithStorage,
+  toggleTodoWithStorage,
+  deleteTodoWithStorage,
+} from "../redux/todosSlice";
 
 export default function HomeScreen() {
-  const [todos, setTodos] = useState([]);
+  const dispatch = useDispatch();
+  const todos = useSelector((state) => state.todos.items);
   const [filter, setFilter] = useState("All");
 
   useEffect(() => {
-    const unsubscribe = loadTodos();
-    return unsubscribe;
-  }, []);
-
-  const loadTodos = async () => {
-    const saved = await AsyncStorage.getItem("todos");
-    if (saved) setTodos(JSON.parse(saved));
-  };
-
-  const saveTodos = async (newTodos) => {
-    setTodos(newTodos);
-    await AsyncStorage.setItem("todos", JSON.stringify(newTodos));
-  };
+    dispatch(loadTodosFromStorage());
+  }, [dispatch]);
 
   const addTodo = (title, description) => {
-    if (!title.trim()) return;
-    const newTodo = {
-      id: Date.now().toString(),
-      title,
-      description,
-      completed: false,
-    };
-    const updated = [newTodo, ...todos];
-    saveTodos(updated);
+    dispatch(addTodoWithStorage(title, description));
   };
 
   const toggleComplete = (id) => {
-    const updated = todos.map((todo) =>
-      todo.id === id ? { ...todo, completed: !todo.completed } : todo
-    );
-    saveTodos(updated);
+    dispatch(toggleTodoWithStorage(id));
   };
 
   const deleteTodo = (id) => {
-    const updated = todos.filter((todo) => todo.id !== id);
-    saveTodos(updated);
+    dispatch(deleteTodoWithStorage(id));
   };
 
   const filteredTodos = todos.filter((todo) => {
